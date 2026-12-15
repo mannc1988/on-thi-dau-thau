@@ -21,42 +21,42 @@
             --card-shadow: 0 10px 30px rgba(0, 90, 67, 0.08);
         }
 
-        body { background-color: var(--bg-color); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #333; }
+        body { background-color: var(--bg-color); font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #333; padding-top: 25px; }
         
-        /* HERO BANNER CHUYÊN NGHIỆP THAY THẾ ẢNH PNG */
-        .app-banner-container {
+        /* HERO BANNER BẰNG VỚI CÁC THẺ (CARD) */
+        .app-banner-card {
             position: relative;
             width: 100%;
             background: linear-gradient(135deg, #003829 0%, #005a43 55%, #00795c 100%);
             color: #ffffff;
-            padding: 36px 0;
-            margin-bottom: 30px;
-            box-shadow: 0 8px 25px rgba(0, 56, 41, 0.18);
+            padding: 32px 25px;
+            margin-bottom: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 56, 41, 0.16);
             overflow: hidden;
             border-bottom: 4px solid var(--accent-gold);
         }
 
-        /* Họa tiết hình học mờ tạo chiều sâu hiện đại */
-        .app-banner-container::before {
+        .app-banner-card::before {
             content: "";
             position: absolute;
             top: -50%;
             right: -10%;
-            width: 480px;
-            height: 480px;
-            background: radial-gradient(circle, rgba(245, 158, 11, 0.16) 0%, rgba(255, 255, 255, 0) 70%);
+            width: 380px;
+            height: 380px;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, rgba(255, 255, 255, 0) 70%);
             border-radius: 50%;
             pointer-events: none;
         }
 
-        .app-banner-container::after {
+        .app-banner-card::after {
             content: "";
             position: absolute;
             bottom: -60%;
             left: -5%;
-            width: 380px;
-            height: 380px;
-            background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, rgba(255, 255, 255, 0) 70%);
             border-radius: 50%;
             pointer-events: none;
         }
@@ -68,17 +68,17 @@
             backdrop-filter: blur(6px);
             border: 1px solid rgba(255, 255, 255, 0.25);
             color: #fde68a;
-            padding: 6px 16px;
+            padding: 5px 15px;
             border-radius: 50px;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 600;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.6px;
             text-transform: uppercase;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .banner-title {
-            font-size: 1.75rem;
+            font-size: 1.65rem;
             font-weight: 800;
             letter-spacing: 0.5px;
             margin-bottom: 8px;
@@ -87,30 +87,30 @@
 
         @media (min-width: 768px) {
             .banner-title {
-                font-size: 2.3rem;
+                font-size: 2.15rem;
             }
         }
 
         .banner-subtitle {
-            font-size: 1rem;
+            font-size: 0.98rem;
             color: rgba(255, 255, 255, 0.88);
-            max-width: 680px;
+            max-width: 650px;
             margin: 0 auto;
             font-weight: 400;
         }
 
         .banner-icon-box {
-            width: 64px;
-            height: 64px;
+            width: 58px;
+            height: 58px;
             background: linear-gradient(135deg, #fbbf24, #d97706);
             color: #003829;
-            border-radius: 18px;
+            border-radius: 16px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 2rem;
+            font-size: 1.8rem;
             box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .custom-card { 
@@ -245,24 +245,30 @@
 </head>
 <body>
 
-<!-- HEADER BANNER VECTOR/CSS CHUYÊN NGHIỆP -->
-<header class="app-banner-container text-center">
-    <div class="container position-relative" style="z-index: 2;">
-        <div class="banner-icon-box">
-            <i class="bi bi-award-fill"></i>
+<!-- HEADER BANNER CĂN ĐỀU BẰNG CHIỀU RỘNG CÁC THẺ -->
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <header class="app-banner-card text-center">
+                <div class="position-relative" style="z-index: 2;">
+                    <div class="banner-icon-box">
+                        <i class="bi bi-award-fill"></i>
+                    </div>
+                    <div>
+                        <span class="banner-badge">
+                            <i class="bi bi-bank2 me-2"></i>Hệ Thống Đào Tạo & Bồi Dưỡng Nghiệp Vụ - BIDV
+                        </span>
+                    </div>
+                    <h1 class="banner-title text-uppercase">Ôn Luyện Thi Chứng Chỉ Đấu Thầu</h1>
+                    <p class="banner-subtitle">Ngân hàng câu hỏi trắc nghiệm cập nhật, tra cứu căn cứ pháp lý và tài liệu tham khảo trực tuyến</p>
+                </div>
+            </header>
         </div>
-        <div>
-            <span class="banner-badge">
-                <i class="bi bi-bank2 me-2"></i>Hệ Thống Đào Tạo & Bồi Dưỡng Nghiệp Vụ - BIDV
-            </span>
-        </div>
-        <h1 class="banner-title text-uppercase">Ôn Luyện Thi Chứng Chỉ Đấu Thầu</h1>
-        <p class="banner-subtitle">Ngân hàng câu hỏi trắc nghiệm cập nhật, tra cứu căn cứ pháp lý và tài liệu tham khảo trực tuyến</p>
     </div>
-</header>
+</div>
 
 <!-- MÀN HÌNH LOADING -->
-<div class="container mt-5" id="loading-screen" style="display: block;">
+<div class="container mt-4" id="loading-screen" style="display: block;">
     <div class="text-center py-5">
         <div class="spinner-border text-success" role="status" style="width: 3.5rem; height: 3.5rem;"></div>
         <h4 class="mt-4 fw-bold text-secondary" id="loading-text">Đang tải hệ thống dữ liệu ôn tập...</h4>
@@ -270,7 +276,7 @@
 </div>
 
 <!-- MÀN HÌNH CHÍNH ÔN TẬP -->
-<div class="container mt-3 mt-md-4" id="exam-screen" style="display: none;">
+<div class="container" id="exam-screen" style="display: none;">
     <div class="row justify-content-center">
         <div class="col-lg-10">
             
@@ -337,7 +343,6 @@
             <div class="custom-card">
                 <h5 class="fw-bold text-success mb-2"><i class="bi bi-folder2-open me-2"></i>Tài liệu tham khảo</h5>
                 
-                
                 <div class="table-responsive-custom mb-3">
                     <table class="table explorer-table mb-0">
                         <thead>
@@ -376,9 +381,9 @@
 </div>
 
 <!-- MÀN HÌNH BÁO CÁO KẾT QUẢ -->
-<div class="container mt-5" id="result-screen">
+<div class="container mt-3" id="result-screen">
     <div class="row justify-content-center">
-        <div class="col-md-7 text-center custom-card p-5 shadow-lg">
+        <div class="col-lg-10 text-center custom-card p-5 shadow-lg">
             <div class="mb-3">
                 <i class="bi bi-trophy-fill text-warning" style="font-size: 5rem;"></i>
             </div>
