@@ -213,11 +213,73 @@
         .option-label.incorrect .option-icon { background: #ef4444; color: white; }
         input[type="radio"] { display: none; }
         
+        /* NÚT CÂU HỎI TRONG BẢNG ĐIỀU HƯỚNG */
         .q-btn { width: 42px; height: 42px; margin: 5px; border-radius: 10px; font-weight: 600; font-size: 0.95rem; border: 2px solid #e2e8f0; background: white; color: #475569; transition: all 0.2s; }
         .q-btn:hover { border-color: var(--primary-color); transform: scale(1.08); }
         .q-btn.current { border-color: var(--primary-color); background-color: #e6f4ea; color: var(--primary-color); box-shadow: 0 0 10px rgba(0, 90, 67, 0.2); }
         .q-btn.is-correct { background-color: #22c55e; color: white; border-color: #22c55e; }
         .q-btn.is-incorrect { background-color: #ef4444; color: white; border-color: #ef4444; }
+        .q-btn.is-correct.current, .q-btn.is-incorrect.current { box-shadow: 0 0 0 3px rgba(0, 90, 67, 0.35); transform: scale(1.08); }
+
+        /* CSS PHÂN TRANG BẢNG ĐIỀU HƯỚNG ĐẸP & GỌN */
+        .palette-pagination-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .palette-pagination {
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            background: #f8fafc;
+            padding: 6px 12px;
+            border-radius: 50px;
+            border: 1px solid #e2e8f0;
+        }
+        .page-pill-btn {
+            min-width: 34px;
+            height: 34px;
+            padding: 0 10px;
+            border-radius: 50px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .page-pill-btn:hover:not(:disabled) {
+            background: #e6f4ea;
+            color: var(--primary-color);
+        }
+        .page-pill-btn.active {
+            background: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 3px 8px rgba(0, 90, 67, 0.25);
+        }
+        .page-pill-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .page-ellipsis {
+            color: #94a3b8;
+            font-weight: 700;
+            padding: 0 4px;
+            user-select: none;
+        }
+        .page-range-info {
+            font-size: 0.83rem;
+            color: #64748b;
+            font-weight: 500;
+        }
 
         .progress { background-color: #e2e8f0; border-radius: 12px; height: 12px !important; overflow: hidden; }
         .progress-bar { background: linear-gradient(90deg, var(--primary-color), #10b981); border-radius: 12px; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
@@ -283,10 +345,23 @@
     <div class="row justify-content-center">
         <div class="col-lg-10">
             
-            <!-- BẢNG ĐIỀU HƯỚNG CÂU HỎI KÈM HƯỚNG DẪN & NÚT NỘP BÀI -->
+            <!-- BẢNG ĐIỀU HƯỚNG CÂU HỎI KÈM PHÂN TRANG, HƯỚNG DẪN & NÚT NỘP BÀI -->
             <div class="custom-card text-center">
-                <h5 class="mb-3 fw-bold text-dark"><i class="bi bi-grid-3x3-gap-fill text-success me-2"></i>Bảng Điều Hướng Câu Hỏi</h5>
-                <div class="d-flex flex-wrap justify-content-center mb-4" id="question-palette"></div>
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-grid-3x3-gap-fill text-success me-2"></i>Bảng Điều Hướng Câu Hỏi</h5>
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill" id="palette-range-badge">
+                        Hiển thị: 1 - 30
+                    </span>
+                </div>
+
+                <!-- LƯỚI CÁC NÚT CÂU HỎI (TỐI ĐA 30 CÂU / TRANG) -->
+                <div class="d-flex flex-wrap justify-content-center mb-3" id="question-palette"></div>
+
+                <!-- THANH PHÂN TRANG DANH SÁCH CÂU HỎI -->
+                <div class="palette-pagination-wrapper" id="palette-pagination-wrapper" style="display: none;">
+                    <div class="palette-pagination" id="palette-pagination"></div>
+                    <div class="page-range-info" id="palette-page-info"></div>
+                </div>
                 
                 <!-- HƯỚNG DẪN TRẠNG THÁI CÓ MÀU SẮC SINH ĐỘNG -->
                 <div class="d-flex flex-wrap justify-content-center align-items-center gap-3 mb-4" style="font-size: 0.9rem;">
@@ -410,6 +485,10 @@
     let currentIndex = 0;
     let currentBlobUrl = null;
     let currentSearchKeyword = "";
+
+    // CẤU HÌNH PHÂN TRANG BẢNG ĐIỀU HƯỚNG (30 CÂU / TRANG)
+    const QUESTIONS_PER_PAGE = 30;
+    let currentPalettePage = 1;
 
     async function initApp() {
         autoLoadFolderDocuments();
@@ -546,15 +625,17 @@
     }
 
     function buildQuizHTML(dataToRender) {
+        currentQuizData = dataToRender;
         const quizBody = document.getElementById('quiz-body');
-        const palette = document.getElementById('question-palette');
         quizBody.innerHTML = '';
-        palette.innerHTML = '';
 
         const totalFiltered = dataToRender.length;
 
         if (totalFiltered === 0) {
             quizBody.innerHTML = `<div class="text-center py-5 text-muted"><i class="bi bi-search fs-1"></i><p class="mt-2">Không tìm thấy câu hỏi phù hợp với từ khóa.</p></div>`;
+            document.getElementById('question-palette').innerHTML = '';
+            document.getElementById('palette-pagination-wrapper').style.display = 'none';
+            document.getElementById('palette-range-badge').innerText = '0 câu hỏi';
             return;
         }
 
@@ -618,16 +699,108 @@
             questionHTML += `</div><div id="feedback-${renderIndex}" class="${feedbackClass}" style="${feedbackStyle}">${feedbackContent}</div></div>`;
             
             quizBody.innerHTML += questionHTML;
-            
+        });
+        
+        currentIndex = 0;
+        currentPalettePage = 1;
+        updateUI();
+    }
+
+    // HÀM RENDER BẢNG ĐIỀU HƯỚNG CÂU HỎI CÓ PHÂN TRANG (TỐI ĐA 30 CÂU/TRANG)
+    function renderPalettePagination() {
+        const palette = document.getElementById('question-palette');
+        const paginationWrapper = document.getElementById('palette-pagination-wrapper');
+        const paginationContainer = document.getElementById('palette-pagination');
+        const pageInfo = document.getElementById('palette-page-info');
+        const rangeBadge = document.getElementById('palette-range-badge');
+
+        const total = currentQuizData.length;
+        if (total === 0) return;
+
+        const totalPages = Math.ceil(total / QUESTIONS_PER_PAGE);
+        if (currentPalettePage > totalPages) currentPalettePage = totalPages;
+        if (currentPalettePage < 1) currentPalettePage = 1;
+
+        const startIdx = (currentPalettePage - 1) * QUESTIONS_PER_PAGE;
+        const endIdx = Math.min(startIdx + QUESTIONS_PER_PAGE, total);
+
+        // Cập nhật badge hiển thị khoảng câu hỏi hiện tại
+        rangeBadge.innerText = `Câu ${startIdx + 1} - ${endIdx} / ${total}`;
+
+        // Render tối đa 30 nút câu hỏi thuộc trang hiện tại
+        let buttonsHTML = '';
+        for (let i = startIdx; i < endIdx; i++) {
+            const q = currentQuizData[i];
             let btnStatusClass = '';
             if (q.userAnswer !== null && q.userAnswer !== undefined) {
                 btnStatusClass = (q.userAnswer === q.newAnswerIndex) ? 'is-correct' : 'is-incorrect';
             }
-            palette.innerHTML += `<button class="q-btn ${btnStatusClass}" id="btn-palette-${renderIndex}" onclick="goToQuestion(${renderIndex})">${renderIndex + 1}</button>`;
+            if (i === currentIndex) {
+                btnStatusClass += ' current';
+            }
+            buttonsHTML += `<button class="q-btn ${btnStatusClass}" id="btn-palette-${i}" onclick="goToQuestion(${i})">${i + 1}</button>`;
+        }
+        palette.innerHTML = buttonsHTML;
+
+        // Ẩn thanh phân trang nếu tổng số câu <= 30
+        if (totalPages <= 1) {
+            paginationWrapper.style.display = 'none';
+            return;
+        }
+
+        paginationWrapper.style.display = 'flex';
+        pageInfo.innerText = `Trang ${currentPalettePage} / ${totalPages} (Mỗi trang tối đa ${QUESTIONS_PER_PAGE} câu)`;
+
+        // Tạo danh sách trang thông minh có dấu "..." nếu nhiều trang
+        let pageItems = [];
+        if (totalPages <= 7) {
+            for (let p = 1; p <= totalPages; p++) pageItems.push(p);
+        } else {
+            pageItems.push(1);
+            if (currentPalettePage > 3) pageItems.push('...');
+            let startP = Math.max(2, currentPalettePage - 1);
+            let endP = Math.min(totalPages - 1, currentPalettePage + 1);
+            for (let p = startP; p <= endP; p++) pageItems.push(p);
+            if (currentPalettePage < totalPages - 2) pageItems.push('...');
+            pageItems.push(totalPages);
+        }
+
+        let navHTML = `
+            <button class="page-pill-btn" onclick="changePalettePage(${currentPalettePage - 1})" ${currentPalettePage === 1 ? 'disabled' : ''} title="Trang trước">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+        `;
+
+        pageItems.forEach(item => {
+            if (item === '...') {
+                navHTML += `<span class="page-ellipsis">...</span>`;
+            } else {
+                const startRange = (item - 1) * QUESTIONS_PER_PAGE + 1;
+                const endRange = Math.min(item * QUESTIONS_PER_PAGE, total);
+                navHTML += `
+                    <button class="page-pill-btn ${item === currentPalettePage ? 'active' : ''}" 
+                            onclick="changePalettePage(${item})" 
+                            title="Trang ${item} (Câu ${startRange} - ${endRange})">
+                        ${item}
+                    </button>
+                `;
+            }
         });
-        
-        currentIndex = 0;
-        updateUI();
+
+        navHTML += `
+            <button class="page-pill-btn" onclick="changePalettePage(${currentPalettePage + 1})" ${currentPalettePage === totalPages ? 'disabled' : ''} title="Trang sau">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+        `;
+
+        paginationContainer.innerHTML = navHTML;
+    }
+
+    function changePalettePage(newPage) {
+        const totalPages = Math.ceil(currentQuizData.length / QUESTIONS_PER_PAGE);
+        if (newPage < 1 || newPage > totalPages) return;
+        currentPalettePage = newPage;
+        renderPalettePagination();
     }
 
     function handleSearch(keyword) {
@@ -720,6 +893,8 @@
 
     function goToQuestion(index) {
         currentIndex = index;
+        // Tự động đồng bộ trang của bảng điều hướng theo câu hỏi đang chọn
+        currentPalettePage = Math.floor(currentIndex / QUESTIONS_PER_PAGE) + 1;
         updateUI();
     }
 
@@ -731,9 +906,8 @@
         const activeCard = document.getElementById(`q-card-${currentIndex}`);
         if (activeCard) activeCard.classList.add('active');
 
-        document.querySelectorAll('.q-btn').forEach(btn => btn.classList.remove('current'));
-        const activePalette = document.getElementById(`btn-palette-${currentIndex}`);
-        if (activePalette) activePalette.classList.add('current');
+        // Cập nhật lại lưới 30 câu hỏi và thanh phân trang
+        renderPalettePagination();
 
         document.getElementById('btn-prev').disabled = (currentIndex === 0);
         document.getElementById('btn-next').style.display = (currentIndex === total - 1) ? 'none' : 'inline-block';
