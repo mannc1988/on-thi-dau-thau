@@ -213,7 +213,7 @@
         .option-label.incorrect .option-icon { background: #ef4444; color: white; }
         input[type="radio"] { display: none; }
         
-        /* LƯỚI NÚT CÂU HỎI ĐỀU ĐẶN, CÂN ĐỐI (38 CÂU / TRANG) */
+        /* LƯỚI NÚT CÂU HỎI ĐỀU ĐẶN, CÂN ĐỐI (36 CÂU / TRANG) */
         .palette-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
@@ -369,16 +369,16 @@
     <div class="row justify-content-center">
         <div class="col-lg-10">
             
-            <!-- BẢNG ĐIỀU HƯỚNG CÂU HỎI KÈM PHÂN TRANG (38 CÂU/TRANG), HƯỚNG DẪN & NÚT NỘP BÀI -->
+            <!-- BẢNG ĐIỀU HƯỚNG CÂU HỎI KÈM PHÂN TRANG (36 CÂU/TRANG), HƯỚNG DẪN & NÚT NỘP BÀI -->
             <div class="custom-card text-center">
                 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
                     <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-grid-3x3-gap-fill text-success me-2"></i>Bảng Điều Hướng Câu Hỏi</h5>
                     <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill" id="palette-range-badge">
-                        Câu 1 - 38
+                        Câu 1 - 36
                     </span>
                 </div>
 
-                <!-- LƯỚI CÁC NÚT CÂU HỎI ĐỀU ĐẶN (TỐI ĐA 38 CÂU / TRANG) -->
+                <!-- LƯỚI CÁC NÚT CÂU HỎI ĐỀU ĐẶN (TỐI ĐA 36 CÂU / TRANG) -->
                 <div class="palette-grid" id="question-palette"></div>
 
                 <!-- THANH PHÂN TRANG DANH SÁCH CÂU HỎI -->
@@ -510,8 +510,8 @@
     let currentBlobUrl = null;
     let currentSearchKeyword = "";
 
-    // CẤU HÌNH PHÂN TRANG BẢNG ĐIỀU HƯỚNG (38 CÂU / TRANG)
-    const QUESTIONS_PER_PAGE = 38;
+    // CẤU HÌNH PHÂN TRANG BẢNG ĐIỀU HƯỚNG (36 CÂU / TRANG)
+    const QUESTIONS_PER_PAGE = 36;
     let currentPalettePage = 1;
 
     async function initApp() {
@@ -730,7 +730,7 @@
         updateUI();
     }
 
-    // HÀM RENDER BẢNG ĐIỀU HƯỚNG CÂU HỎI CÓ PHÂN TRANG (TỐI ĐA 38 CÂU/TRANG)
+    // HÀM RENDER BẢNG ĐIỀU HƯỚNG CÂU HỎI CÓ PHÂN TRANG (TỐI ĐA 36 CÂU/TRANG)
     function renderPalettePagination() {
         const palette = document.getElementById('question-palette');
         const paginationWrapper = document.getElementById('palette-pagination-wrapper');
